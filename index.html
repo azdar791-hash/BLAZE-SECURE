@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>BLAZE SECURE | OWNER EDITION</title>
+    <style>
+        :root { 
+            --accent: #6c5ce7; --bg: #050505; --glass: rgba(255, 255, 255, 0.05);
+            --glass-border: rgba(255, 255, 255, 0.1); --green: #00db8b; --red: #ff4757; --orange: #ff9f43;
+        }
+
+        * { box-sizing: border-box; -webkit-user-select: none; user-select: none; outline: none !important; -webkit-tap-highlight-color: transparent; }
+        input { -webkit-user-select: text; user-select: text; }
+        
+        img { pointer-events: none !important; -webkit-user-drag: none !important; user-select: none !important; -webkit-touch-callout: none !important; }
+
+        body { 
+            font-family: 'Inter', sans-serif; 
+            background: radial-gradient(circle at 50% -20%, #1e1e2f 0%, #050505 100%);
+            color: #fff; height: 100vh; margin: 0; display: flex; flex-direction: column; overflow: hidden; 
+        }
+
+        header { 
+            padding: calc(15px + env(safe-area-inset-top)) 20px 15px; 
+            display: flex; justify-content: space-between; align-items: center; 
+            background: rgba(0,0,0,0.5); backdrop-filter: blur(20px); border-bottom: 1px solid var(--glass-border);
+            z-index: 100;
+        }
+        
+        .h-title { font-weight: 900; font-size: 16px; letter-spacing: 2px; }
+
+        #chat { flex: 1; overflow-y: auto; padding: 20px; display: flex; flex-direction: column; gap: 16px; }
+        #chat::-webkit-scrollbar { width: 0; }
+
+        .m { display: flex; align-items: flex-end; gap: 10px; max-width: 85%; animation: msgSlide 0.3s ease; }
+        @keyframes msgSlide { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; } }
+        .my { align-self: flex-end; flex-direction: row-reverse; }
+
+        .av { width: 40px; height: 40px; border-radius: 12px; object-fit: cover; border: 1px solid var(--glass-border); flex-shrink: 0; cursor: pointer; }
+        
+        .bb { padding: 12px 16px; border-radius: 20px 20px 20px 5px; background: var(--glass); border: 1px solid var(--glass-border); backdrop-filter: blur(10px); }
+        .my .bb { background: linear-gradient(135deg, var(--accent), #4834d4); border: none; border-radius: 20px 20px 5px 20px; box-shadow: 0 5px 15px rgba(108, 92, 231, 0.2); }
+
+        .nk { font-weight: 800; font-size: 11px; color: var(--accent); display: flex; align-items: center; gap: 5px; margin-bottom: 4px; }
+        .nk.is-adm { color: var(--orange); }
+        .nk.is-own { color: var(--red) !important; text-shadow: 0 0 8px rgba(255, 71, 87, 0.6); }
+        
+        .my .nk { color: rgba(255,255,255,0.8); }
+        .my .nk.is-own { color: #fff !important; }
+
+        .vi { width: 14px !important; height: 14px !important; }
+        .txt { font-size: 14px; line-height: 1.5; user-select: text; word-break: break-word; }
+
+        .sys { align-self: center; background: rgba(255,255,255,0.03); padding: 8px 15px; border-radius: 12px; font-size: 11px; color: #aaa; border: 1px solid var(--glass-border); margin: 5px 0; text-align: center; width: fit-content; text-transform: uppercase; letter-spacing: 0.5px; }
+        .sys.adm { border-color: var(--accent); color: var(--accent); background: rgba(108, 92, 231, 0.1); }
+
+        #ia { padding: 15px 20px calc(15px + env(safe-area-inset-bottom)); background: rgba(0,0,0,0.4); backdrop-filter: blur(20px); display: flex; gap: 12px; border-top: 1px solid var(--glass-border); }
+        input[type="text"] { background: var(--glass); border: 1px solid var(--glass-border); color: #fff; padding: 14px 20px; border-radius: 18px; flex: 1; font-size: 16px; }
+        .s-btn { background: var(--accent); color: #fff; border: none; width: 50px; border-radius: 16px; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+
+        .modal { position: fixed; inset: 0; background: rgba(0,0,0,0.9); display: none; align-items: center; justify-content: center; z-index: 10000; backdrop-filter: blur(10px); }
+        .bx { background: #111; padding: 30px; border-radius: 30px; text-align: center; border: 1px solid var(--glass-border); width: 85%; max-width: 320px; position: relative; }
+        .bx button { width: 100%; padding: 12px; background: var(--accent); border: none; color: #fff; border-radius: 12px; font-weight: 800; cursor: pointer; }
+        .on-badge { background: var(--glass); border: 1px solid var(--glass-border); color: var(--green); padding: 6px 14px; border-radius: 20px; font-size: 11px; font-weight: 800; cursor: pointer; }
+
+        /* Стиль карточки /BLAZE */
+        .blaze-av { width: 100px; height: 100px; border-radius: 25px; object-fit: cover; margin-bottom: 15px; border: 2px solid var(--accent); }
+        .blaze-name { font-size: 20px; font-weight: 900; display: flex; align-items: center; justify-content: center; gap: 8px; margin-bottom: 4px; }
+        .blaze-subs { color: var(--green); font-size: 13px; font-weight: 800; letter-spacing: 1px; margin-bottom: 20px; }
+        .close-btn { position: absolute; top: 15px; right: 20px; font-size: 20px; opacity: 0.5; cursor: pointer; }
+    </style>
+</head>
+<body onclick="enableFS()" oncontextmenu="return false;">
+
+<input type="file" id="gal" accept="image/*" style="display:none">
+
+<div id="ov" class="modal" style="display: flex;">
+    <div class="bx">
+        <h2 style="margin:0 0 20px 0;">BLAZE <span style="color:var(--accent)">CORE</span></h2>
+        <input type="text" id="un" style="width:100%; margin-bottom:10px; padding:12px; border-radius:10px; background:#222; border:1px solid #444; color:#fff;" placeholder="Ваш ник...">
+        <button onclick="L()">ВОЙТИ</button>
+    </div>
+</div>
+
+<div id="blaze-card" class="modal" onclick="this.style.display='none'">
+    <div class="bx" onclick="event.stopPropagation()">
+        <div class="close-btn" onclick="document.getElementById('blaze-card').style.display='none'">✕</div>
+        <img src="BLAZ.png" class="blaze-av">
+        <div class="blaze-name">MAKA OFFICIAL <img src="verified.png" class="vi" style="width:20px !important; height:20px !important;"></div>
+        <div class="blaze-subs">10 МИЛЛИОНОВ ПОДПИСЧИКОВ</div>
+        <button onclick="document.getElementById('blaze-card').style.display='none'">ЗАКРЫТЬ</button>
+    </div>
+</div>
+
+<div id="m-on" class="modal" onclick="this.style.display='none'">
+    <div class="bx" onclick="event.stopPropagation()">
+        <h3 style="margin:0 0 15px 0; color:var(--accent)">В СЕТИ</h3>
+        <div id="list-u" style="max-height: 250px; overflow-y: auto;"></div>
+    </div>
+</div>
+
+<header>
+    <div class="h-title">BLAZE SECURE</div>
+    <div style="display: flex; gap: 10px; align-items: center;">
+        <div class="on-badge" onclick="showOnline()">• <span id="on-p">0</span></div>
+        <div onclick="LO()" style="cursor:pointer; font-size: 20px; opacity: 0.5;">✕</div>
+    </div>
+</header>
+
+<div id="chat"></div>
+
+<div id="ia">
+    <input type="text" id="mi" placeholder="Сообщение..." autocomplete="off">
+    <button class="s-btn" onclick="S()">➤</button>
+</div>
+
+<script src="https://cdn.pubnub.com/sdk/javascript/pubnub.4.29.9.min.js"></script>
+<script>
+const CFG = { key: "demo", owner: "BLAZE OFFICIAL", chan: "blaze_v26_stable", res: {av: "BLAZE.png", vi: "verified.png", sys: "h.png"} };
+let _uD = {n:"", a:"", v:false, role:"user", muted: false};
+let _targetAva = "";
+
+let vList = JSON.parse(localStorage.getItem('bl_v_list') || "[]");
+let ownList = JSON.parse(localStorage.getItem('bl_owners') || "[]");
+
+const pn = new PubNub({publishKey: CFG.key, subscribeKey: CFG.key, uuid: 'ID-'+Math.random().toString(36).substr(2,7)});
+
+function L(_n){
+    let n = _n || document.getElementById('un').value.trim();
+    if(!n) return;
+    localStorage.setItem('bl_un', n);
+    let isOwn = (n === CFG.owner || n.toLowerCase() === 'blaze' || ownList.includes(n));
+    let role = isOwn ? "owner" : "user";
+    let forcedAv = localStorage.getItem('bl_forced_av');
+    let finalAv = (n === CFG.owner) ? CFG.res.av : (forcedAv || "https://ui-avatars.com/api/?background=333&color=fff&name="+n);
+    _uD = { n: n, a: finalAv, v: isOwn || vList.includes(n), role: role };
+    document.getElementById('ov').style.display = 'none';
+    pn.subscribe({channels: [CFG.chan], withPresence: true});
+    pn.setState({state: {nick: _uD.n, role: _uD.role, av: _uD.a}, channels: [CFG.chan]});
+}
+
+function S(){
+    const i = document.getElementById('mi');
+    let val = i.value.trim();
+    if(!val || _uD.muted) return;
+
+    // НОВАЯ КОМАНДА /BLAZE
+    if(val.toUpperCase() === '/BLAZE') {
+        document.getElementById('blaze-card').style.display = 'flex';
+        i.value = ''; return;
+    }
+
+    if(val.startsWith('/')){
+        handleCmd(val);
+        i.value = ''; return;
+    }
+
+    pn.publish({channel: CFG.chan, message: {u:_uD.n, a:_uD.a, v:_uD.v, role:_uD.role, t:val}});
+    i.value = '';
+}
+
+document.getElementById('gal').onchange = function(e) {
+    let file = e.target.files[0];
+    if(!file) return;
+    let reader = new FileReader();
+    reader.onload = function(event) {
+        let base64 = event.target.result;
+        if(_targetAva === _uD.n) {
+            _uD.a = base64;
+            localStorage.setItem('bl_forced_av', base64);
+            pn.setState({state: {nick: _uD.n, role: _uD.role, av: _uD.a}, channels: [CFG.chan]});
+            pn.publish({channel:CFG.chan, message:{type:'SYS_INFO', t:`📸 ${_uD.n} ОБНОВИЛ СВОЙ АВАТАР`}});
+        } else {
+            pn.publish({channel:CFG.chan, message:{type:'FORCE_AVA', target:_targetAva, file:base64, by:_uD.n}});
+        }
+    };
+    reader.readAsDataURL(file);
+};
+
+function handleCmd(val){
+    let args = val.split(' ');
+    let cmd = args[0];
+    if(_uD.role === "owner"){
+        if(cmd === '/Ava' && args[1]) {
+            if(args[2]) pn.publish({channel:CFG.chan, message:{type:'FORCE_AVA', target:args[1], file:args[2], by:_uD.n}});
+            else { _targetAva = args[1]; document.getElementById('gal').click(); }
+        }
+        if(cmd === '/hire' && args[1]) pn.publish({channel:CFG.chan, message:{type:'HIRE_ASSISTANT', target:args[1], by: _uD.n}});
+        if(cmd === '/verify' && args[1]) pn.publish({channel:CFG.chan, message:{type:'VERIFY_USER', target:args[1], by: _uD.n}});
+        if(cmd === '/clearchat') document.getElementById('chat').innerHTML = '';
+    }
+}
+
+function R(m){
+    const chat = document.getElementById('chat');
+    if(m.type){
+        let sTxt = "";
+        if(m.type === 'FORCE_AVA') {
+            if(_uD.n === m.target) { _uD.a = m.file; localStorage.setItem('bl_forced_av', m.file); pn.setState({state: {nick:_uD.n, role:_uD.role, av:_uD.a}, channels:[CFG.chan]}); }
+            sTxt = `📸 <b>${m.by || "СИСТЕМА"}</b> ИЗМЕНИЛ АВАТАР ПОЛЬЗОВАТЕЛЮ <b>${m.target}</b>`;
+        }
+        if(m.type === 'HIRE_ASSISTANT') {
+            if(!ownList.includes(m.target)) ownList.push(m.target);
+            localStorage.setItem('bl_owners', JSON.stringify(ownList));
+            sTxt = `🔥 <b>${m.by}</b> ВЫДАЛ ПРАВА ВЛАДЕЛЬЦА ПОЛЬЗОВАТЕЛЮ <b>${m.target}</b>`;
+        }
+        if(m.type === 'VERIFY_USER') {
+            if(!vList.includes(m.target)) vList.push(m.target);
+            localStorage.setItem('bl_v_list', JSON.stringify(vList));
+            if(_uD.n === m.target) _uD.v = true;
+            sTxt = `✅ <b>${m.by}</b> ВЫДАЛ ГАЛОЧКУ ПОЛЬЗОВАТЕЛЮ <b>${m.target}</b>`;
+        }
+        if(m.type === 'SYS_INFO') sTxt = m.t;
+        if(sTxt){
+            const d = document.createElement('div'); d.className = 'sys adm'; d.innerHTML = sTxt;
+            chat.appendChild(d); chat.scrollTop = chat.scrollHeight;
+        }
+        return;
+    }
+    const d = document.createElement('div');
+    const isMe = m.u === _uD.n;
+    d.className = 'm' + (isMe ? ' my' : '');
+    let isOwn = m.role === 'owner' || m.u === CFG.owner || ownList.includes(m.u);
+    let hasV = m.v || vList.includes(m.u) || isOwn;
+    let avaOnClick = isMe ? `onclick="_targetAva='${_uD.n}';document.getElementById('gal').click()"` : "";
+    d.innerHTML = `
+        <img src="${m.a}" class="av" ${avaOnClick}>
+        <div class="bb">
+            <span class="nk ${isOwn ? 'is-own' : ''}">
+                ${m.u} ${hasV ? `<img src="${CFG.res.vi}" class="vi">`:''}
+            </span>
+            <div class="txt">${m.t}</div>
+        </div>`;
+    chat.appendChild(d); chat.scrollTop = chat.scrollHeight;
+}
+
+function showOnline(){
+    pn.hereNow({channels:[CFG.chan], includeState:true}, (s,r)=>{
+        const list = document.getElementById('list-u');
+        list.innerHTML = '';
+        let occupants = r.channels[CFG.chan].occupants;
+        let users = [...new Set(occupants.map(o => o.state?.nick || 'Аноним'))];
+        users.forEach(u => { list.innerHTML += `<div class="u-item" style="padding:10px; border-bottom:1px solid rgba(255,255,255,0.1)">● ${u}</div>`; });
+        document.getElementById('m-on').style.display = 'flex';
+    });
+}
+
+pn.addListener({ message: s => R(s.message), presence: p => document.getElementById('on-p').innerText = p.occupancy });
+window.onload = () => { const s = localStorage.getItem('bl_un'); if(s) L(s); };
+function LO(){ localStorage.clear(); location.reload(); }
+function enableFS() { document.documentElement.requestFullscreen().catch(()=>{}); }
+document.getElementById('mi').onkeypress = (e) => { if(e.key === 'Enter') S(); };
+</script>
+</body>
+</html>
